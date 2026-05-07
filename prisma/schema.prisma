@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Deployment {
+  id           String       @id @default(uuid())
+  model        String
+  status       String       // "provisioning", "ready", "terminated"
+  api_key      String?      @unique
+  endpoint_url String?
+  created_at   DateTime     @default(now())
+  UsageEvents  UsageEvent[]
+}
+
+model UsageEvent {
+  id            String     @id @default(uuid())
+  api_key       String
+  deployment_id String
+  model         String
+  input_tokens  Int
+  output_tokens Int
+  timestamp     DateTime   @default(now())
+  deployment    Deployment @relation(fields: [deployment_id], references: [id])
+}
